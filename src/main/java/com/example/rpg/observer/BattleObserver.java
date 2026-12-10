@@ -1,4 +1,6 @@
 package com.example.rpg.observer;
 
-public class BattleObserver {
+@FunctionalInterface
+public interface BattleObserver {
+    void onEvent(BattleEvent event);
 }

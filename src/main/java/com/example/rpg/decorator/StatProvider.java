@@ -1,4 +1,5 @@
 package com.example.rpg.decorator;
 
-public class StatProvider {
+public interface StatProvider {
+    int getValue();
 }

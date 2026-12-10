@@ -1,4 +1,7 @@
 package com.example.rpg.command;
 
-public class ActionCommand {
+import com.example.rpg.observer.BattleSubject;
+
+public interface ActionCommand {
+    String execute(BattleSubject events);
 }

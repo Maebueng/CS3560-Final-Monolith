@@ -1,4 +1,8 @@
 package com.example.rpg.model;
 
-public class StatType {
+public enum StatType {
+    ATK,
+    MAG,
+    DEF,
+    HP,
 }
