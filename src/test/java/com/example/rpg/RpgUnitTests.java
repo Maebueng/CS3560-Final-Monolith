@@ -43,8 +43,8 @@ public class RpgUnitTests {
 
     @Test
     void initiativeTieBreakerOrdersHigherTieBreakerFIrst() {
-        Combatant slowTie = new Combatant("SlowTie", true, false, 30, 10, 10, 1);
-        Combatant fastTie = new Combatant("FastTie", true, false, 30, 10, 10, 1);
+        Combatant slowTie = new Combatant("SlowTie", true, false, 30, 10, 10, 10, 1);
+        Combatant fastTie = new Combatant("FastTie", true, false, 30, 10, 10, 10, 1);
 
         // Both rolls 15; SlowTie gets 12, FastTie gets 88 on second roll
         FixedDiceRoller roller = new FixedDiceRoller(
@@ -62,7 +62,7 @@ public class RpgUnitTests {
 
     @Test
     void buffStacksCapAtSixAndPersistAcrossRounds() {
-        Combatant mage = new Combatant("Mage", true, false, 40, 5, 10, 1);
+        Combatant mage = new Combatant("Mage", true, false, 40, 50, 5, 10, 1);
         BattleSubject events = new BattleSubject();
         AttackOrSpellCommand buffCmd = new AttackOrSpellCommand(
                 mage, mage, 0, new BuffSpellStrategy(StatType.MAG)
@@ -79,8 +79,8 @@ public class RpgUnitTests {
 
     @Test
     void bossDebuffClearsAllBuffStacks() {
-        Combatant hero = new Combatant("Hero", true, false, 60, 10, 10, 1);
-        Combatant boss = new Combatant("Dragon", false, true, 120, 20, 15, 0);
+        Combatant hero = new Combatant("Hero", true, false, 60, 50, 10, 10, 1);
+        Combatant boss = new Combatant("Dragon", false, true, 120, 50, 20, 15, 0);
         BattleSubject events = new BattleSubject();
 
         hero.incrementBuffStack(StatType.ATK);
@@ -99,7 +99,7 @@ public class RpgUnitTests {
 
     @Test
     void defendReducesIncomingDamageByTwoThirdsRoundedDown() {
-        Combatant defender = new Combatant("Knight", true, false, 100, 10, 10, 1);
+        Combatant defender = new Combatant("Knight", true, false, 100, 50, 10, 10, 1);
         BattleSubject events = new BattleSubject();
 
         new DefendCommand(defender).execute(events);
@@ -116,8 +116,8 @@ public class RpgUnitTests {
 
     @Test
     void strategyMathPhysicalMagicAndHeal() {
-        Combatant attacker = new Combatant("Attacker", true, false, 50, 15, 20, 1);
-        Combatant target = new Combatant("Target", false, false, 100, 10, 10, 0);
+        Combatant attacker = new Combatant("Attacker", true, false, 50, 50, 15, 20, 1);
+        Combatant target = new Combatant("Target", false, false, 100, 50, 10, 10, 0);
         target.heal(-5); // no-op guard check
         BattleSubject events = new BattleSubject();
 
@@ -142,4 +142,15 @@ public class RpgUnitTests {
         assertEquals(1, new HardEncounterFactory(loader).createParty().size());
     }
 
+    @Test
+    void spellDeductsFlatMpCost() {
+        Combatant mage = new Combatant("Mage", true, false, 40, 20, 5, 10, 1);
+        Combatant slime = new Combatant("Slime", false, false, 50, 0, 8, 5, 0);
+        BattleSubject events = new BattleSubject();
+
+        new AttackOrSpellCommand(mage, slime, 20, new MagicalAttackStrategy(5)).execute(events);
+
+        assertEquals(15, mage.getMp());
+        assertEquals(30, slime.getHp()); // floorDiv(20 * 5, 10) = 10
+    }
 }
