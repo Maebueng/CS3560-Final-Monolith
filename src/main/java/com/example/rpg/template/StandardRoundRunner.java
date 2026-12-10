@@ -104,6 +104,7 @@ public class StandardRoundRunner extends BattleEngine {
         output.println("Party:");
         for (Combatant p : party) {
             output.println("  - " + p.getName() + ": HP " + p.getHp() + "/" + p.getMaxHp()
+                    + ", MP " + p.getMp() + "/" + p.getMaxMp()
                     + ", ATK=" + p.getEffectiveStat(StatType.ATK) + " (+" + p.getBuffStacks(StatType.ATK) + ")"
                     + ", MAG=" + p.getEffectiveStat(StatType.MAG) + " (+" + p.getBuffStacks(StatType.MAG) + ")"
                     + ", Potions=" + p.getPotions()
@@ -113,6 +114,7 @@ public class StandardRoundRunner extends BattleEngine {
         output.println("Enemies:");
         for (Combatant e : enemies) {
             output.println("  - " + e.getName() + ": HP " + e.getHp() + "/" + e.getMaxHp()
+                    + ", MP " + e.getMp() + "/" + e.getMaxMp()
                     + ", ATK=" + e.getEffectiveStat(StatType.ATK)
                     + ", MAG=" + e.getEffectiveStat(StatType.MAG)
                     + (!e.isAlive() ? " [DOWN]" : ""));
