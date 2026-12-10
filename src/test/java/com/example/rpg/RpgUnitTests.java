@@ -114,4 +114,24 @@ public class RpgUnitTests {
         assertFalse(defender.isDefending());
     }
 
+    @Test
+    void strategyMathPhysicalMagicAndHeal() {
+        Combatant attacker = new Combatant("Attacker", true, false, 50, 15, 20, 1);
+        Combatant target = new Combatant("Target", false, false, 100, 10, 10, 0);
+        target.heal(-5); // no-op guard check
+        BattleSubject events = new BattleSubject();
+
+        // Physical: floorDiv(20 * 15, 10) = floorDiv(300, 10) = 30
+        new AttackOrSpellCommand(attacker, target, 20, new PhysicalAttackStrategy()).execute(events);
+        assertEquals(70, target.getHp());
+
+        // Magic: floorDiv(15 * 20, 10) = floorDiv(300, 10) = 30
+        new AttackOrSpellCommand(attacker, target, 15, new MagicalAttackStrategy()).execute(events);
+        assertEquals(40, target.getHp());
+
+        // Heal: floorDiv(10 * 20, 10) = 20 HP restored up to 100
+        new AttackOrSpellCommand(attacker, target, 10, new HealSpellStrategy()).execute(events);
+        assertEquals(60, target.getHp());
+    }
+
 }
