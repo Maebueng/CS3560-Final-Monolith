@@ -2,32 +2,32 @@
   "EASY": {
     "difficulty": "EASY",
     "party": [
-      { "name": "Knight", "partyMember": true, "maxHP": 40, "baseAtk": 12, "baseMag": 4, "potions": 2 },
-      { "name": "Mage", "partyMember": true, "maxHP": 28, "baseAtk": 4, "baseMag": 14, "potions": 2 },
-      { "name": "Cleric", "partyMember": true, "maxHP": 32, "baseAtk": 5, "baseMag": 12, "potions": 3 },
-      { "name": "Ranger", "partyMember": true, "maxHP": 34, "baseAtk": 11, "baseMag": 6, "potions": 2 }
+      { "name": "Knight", "partyMember": true, "maxHP": 40, "baseATK": 12, "baseMAG": 4, "potions": 2 },
+      { "name": "Mage", "partyMember": true, "maxHP": 28, "baseATK": 4, "baseMAG": 14, "potions": 2 },
+      { "name": "Cleric", "partyMember": true, "maxHP": 32, "baseATK": 5, "baseMAG": 12, "potions": 3 },
+      { "name": "Ranger", "partyMember": true, "maxHP": 34, "baseATK": 11, "baseMAG": 6, "potions": 2 }
     ],
     "enemies": [
-      { "name": "Slime", "partyMember": false, "maxHP": 45, "baseAtk": 8, "baseMag": 5, "potions": 0, "boss": false }
+      { "name": "Slime", "partyMember": false, "maxHP": 45, "baseATK": 8, "baseMAG": 5, "potions": 0, "boss": false }
     ]
   },
   "MEDIUM": {
     "difficulty": "MEDIUM",
     "party": [
-      { "name": "Vanguard", "partyMember": true, "maxHP": 55, "baseAtk": 14, "baseMag": 6, "potions": 3 },
-      { "name": "Arcanist", "partyMember": true, "maxHP": 42, "baseAtk": 6, "baseMag": 16, "potions": 3 }
+      { "name": "Vanguard", "partyMember": true, "maxHP": 55, "baseATK": 14, "baseMAG": 6, "potions": 3 },
+      { "name": "Arcanist", "partyMember": true, "maxHP": 42, "baseATK": 6, "baseMAG": 16, "potions": 3 }
     ],
     "enemies": [
-      { "name": "Orc", "partyMember": false, "maxHP": 75, "baseAtk": 14, "baseMag": 8, "potions": 0, "boss": false }
+      { "name": "Orc", "partyMember": false, "maxHP": 75, "baseATK": 14, "baseMAG": 8, "potions": 0, "boss": false }
     ]
   },
   "HARD": {
     "difficulty": "HARD",
     "party": [
-      { "name": "Champion", "partyMember": true, "maxHP": 95, "baseAtk": 18, "baseMag": 16, "potions": 5 }
+      { "name": "Champion", "partyMember": true, "maxHP": 95, "baseATK": 18, "baseMAG": 16, "potions": 5 }
     ],
     "enemies": [
-      { "name": "Dragon", "partyMember": false, "maxHP": 120, "baseAtk": 18, "baseMag": 16, "potions": 0, "boss": true }
+      { "name": "Dragon", "partyMember": false, "maxHP": 120, "baseATK": 18, "baseMAG": 16, "potions": 0, "boss": true }
     ]
   }
 }
