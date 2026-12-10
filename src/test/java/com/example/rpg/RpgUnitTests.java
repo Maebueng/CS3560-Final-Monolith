@@ -153,4 +153,18 @@ public class RpgUnitTests {
         assertEquals(15, mage.getMp());
         assertEquals(30, slime.getHp()); // floorDiv(20 * 5, 10) = 10
     }
+
+    @Test
+    void insufficientMpPreventsSpellEffectAndLeavesMpUnchanged() {
+        Combatant cleric = new Combatant("Cleric", true, false, 40, 3, 5, 15, 2);
+        Combatant injured = new Combatant("Knight", true, false, 50, 0, 10, 5, 1);
+        injured.receiveDamage(20); // HP -> 30
+        BattleSubject events = new BattleSubject();
+
+        String result = new AttackOrSpellCommand(cleric, injured, 25, new HealSpellStrategy(6)).execute(events);
+
+        assertTrue(result.contains("doesn't have enough MP"));
+        assertEquals(3, cleric.getMp());
+        assertEquals(30, injured.getHp()); // no healing applied when out of MP
+    }
 }
