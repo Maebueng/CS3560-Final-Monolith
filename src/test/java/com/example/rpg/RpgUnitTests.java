@@ -60,4 +60,21 @@ public class RpgUnitTests {
         assertEquals("SlowTie", sorted.get(1).combatant().getName());
     }
 
+    @Test
+    void buffStacksCapAtSixAndPersistAcrossRounds() {
+        Combatant mage = new Combatant("Mage", true, false, 40, 5, 10, 1);
+        BattleSubject events = new BattleSubject();
+        AttackOrSpellCommand buffCmd = new AttackOrSpellCommand(
+                mage, mage, 0, new BuffSpellStrategy(StatType.MAG)
+        );
+
+        // loops 8 times, but should only buff 6 times as 6 is the cap
+        for (int i = 0; i < 8; i++) {
+            buffCmd.execute(events);
+        }
+
+        assertEquals(6, mage.getBuffStacks(StatType.MAG)); // max buff 6
+        assertEquals(16, mage.getEffectiveStat(StatType.MAG)); // base 10 + max buff 6
+    }
+
 }
