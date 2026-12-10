@@ -134,4 +134,12 @@ public class RpgUnitTests {
         assertEquals(60, target.getHp());
     }
 
+    @Test
+    void factoriesBuildExpectedParties() {
+        EncounterLoader loader = new EncounterLoader();
+        assertEquals(4, new EasyEncounterFactory(loader).createParty().size());
+        assertEquals(2, new MediumEncounterFactory(loader).createParty().size());
+        assertEquals(1, new HardEncounterFactory(loader).createParty().size());
+    }
+
 }
