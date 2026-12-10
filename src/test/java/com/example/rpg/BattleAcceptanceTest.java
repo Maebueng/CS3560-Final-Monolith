@@ -50,4 +50,45 @@ class BattleAcceptanceTest {
         assertTrue(transcript.contains("Move Order:"));
         assertTrue(transcript.contains("=== BATTLE END: VICTORY ==="));
     }
+
+    @Test
+    void deterministicRunnerPrintsSortedMoveOrderAndCompletesBattle() {
+        EncounterFactory factory = new EasyEncounterFactory(new EncounterLoader());
+        // Give Slime roll 20 (tie 90) so it rolls highest and acts first
+        FixedDiceRoller roller = new FixedDiceRoller(
+                List.of(5, 4, 3, 2, 20),
+                List.of(10, 10, 10, 10, 90)
+        );
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PrintStream teeOut = new PrintStream(new OutputStream() {
+            @Override
+            public void write(int b) {
+                baos.write(b);
+                System.out.write(b);
+            }
+
+            @Override
+            public void write(byte[] b, int off, int len) {
+                baos.write(b, off, len);
+                System.out.write(b, off, len);
+            }
+        }, true);
+
+        String repeatedAttacks = "1\n".repeat(40);
+        StandardRoundRunner runner = new StandardRoundRunner(
+                factory.createParty(),
+                factory.createEnemies(),
+                roller,
+                new BufferedReader(new StringReader(repeatedAttacks)),
+                teeOut
+        );
+
+        String outcome = runner.runBattle();
+        teeOut.flush();
+        String outputText = baos.toString();
+
+        assertTrue(outcome.equals("VICTORY") || outcome.equals("DEFEAT"));
+        assertTrue(outputText.contains("1. Slime (init=20, tie=90)"));
+    }
 }
