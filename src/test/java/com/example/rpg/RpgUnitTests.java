@@ -41,4 +41,23 @@ public class RpgUnitTests {
         assertTrue(hard.enemies().getFirst().boss());
     }
 
+    @Test
+    void initiativeTieBreakerOrdersHigherTieBreakerFIrst() {
+        Combatant slowTie = new Combatant("SlowTie", true, false, 30, 10, 10, 1);
+        Combatant fastTie = new Combatant("FastTie", true, false, 30, 10, 10, 1);
+
+        // Both rolls 15; SlowTie gets 12, FastTie gets 88 on second roll
+        FixedDiceRoller roller = new FixedDiceRoller(
+                List.of(15, 15),
+                List.of(12, 88)
+        );
+
+        InitiativeSorter sorter = new InitiativeSorter();
+        List<InitiativeSorter.InitiativeEntry> sorted = sorter.rollAndSort(List.of(slowTie, fastTie), roller);
+
+        assertEquals(2, sorted.size());
+        assertEquals("FastTie", sorted.get(0).combatant().getName());
+        assertEquals("SlowTie", sorted.get(1).combatant().getName());
+    }
+
 }
