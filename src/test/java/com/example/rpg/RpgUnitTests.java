@@ -97,4 +97,21 @@ public class RpgUnitTests {
         assertEquals(10, hero.getEffectiveStat(StatType.ATK));
     }
 
+    @Test
+    void defendReducesIncomingDamageByTwoThirdsRoundedDown() {
+        Combatant defender = new Combatant("Knight", true, false, 100, 10, 10, 1);
+        BattleSubject events = new BattleSubject();
+
+        new DefendCommand(defender).execute(events);
+        assertTrue(defender.isDefending());
+
+        // Incoming 10 -> 1/3 rounded down = 3 damage taken (7 reduced)
+        int taken = defender.receiveDamage(10);
+        assertEquals(3, taken);
+        assertEquals(97, defender.getHp());
+
+        defender.resetRoundState();
+        assertFalse(defender.isDefending());
+    }
+
 }
