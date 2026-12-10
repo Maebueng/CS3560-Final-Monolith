@@ -14,6 +14,7 @@ public abstract class EncounterFactory {
                 spec.partyMember(),
                 spec.boss(),
                 spec.maxHP(),
+                spec.maxMP(),
                 spec.baseATK(),
                 spec.baseMAG(),
                 spec.potions()

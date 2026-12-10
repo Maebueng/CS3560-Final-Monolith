@@ -17,18 +17,23 @@ public class Combatant {
     private final boolean partyMember;
     private final boolean boss;
     private final int maxHp;
+    private final int maxMp;
     private int hp;
+    private int mp;
+    private int currentMp;
     private final Map<StatType, Integer> baseStats = new EnumMap<>(StatType.class);
     private final Map<StatType, Integer> buffStacks = new EnumMap<>(StatType.class);
     private int potions;
     private CombatState combatState = new NormalState();
 
-    public Combatant(String name, boolean partyMember, boolean boss, int maxHp, int baseAtk, int baseMag, int potions) {
+    public Combatant(String name, boolean partyMember, boolean boss, int maxHp, int maxMp, int baseAtk, int baseMag, int potions) {
         this.name = name;
         this.partyMember = partyMember;
         this.boss = boss;
         this.maxHp = maxHp;
+        this.maxMp = maxMp;
         this.hp = maxHp;
+        this.mp = maxMp;
         this.baseStats.put(StatType.ATK, baseAtk);
         this.baseStats.put(StatType.MAG, baseMag);
         this.buffStacks.put(StatType.ATK, 0);
@@ -55,6 +60,10 @@ public class Combatant {
     public int getHp() {
         return hp;
     }
+
+    public int getMaxMp() {return maxMp; }
+
+    public int getMp() {return mp; }
 
     public boolean isAlive() {
         return hp > 0;
@@ -104,11 +113,26 @@ public class Combatant {
         return true;
     }
 
-    public void heal(int amount) {
-        if (amount <= 0 || !isAlive()) {
+    public boolean hasMp(int cost) {
+        return mp >= cost;
+    }
+
+    public boolean spendMp(int cost) {
+        if (cost <= 0) {
+            return true;
+        }
+        if (mp < cost) {
+            return false;
+        }
+        mp -= cost;
+        return true;
+    }
+
+    public void heal(int hpAmount) {
+        if (hpAmount <= 0 || !isAlive()) {
             return;
         }
-        hp = Math.min(maxHp, hp + amount);
+        hp = Math.min(maxHp, hp + hpAmount);
     }
 
     /**
@@ -124,6 +148,8 @@ public class Combatant {
         hp = Math.max(0, hp - finalDamage);
         return previousHp - hp;
     }
+
+
 
     public void startDefending() {
         this.combatState = new DefendingState();
