@@ -77,4 +77,24 @@ public class RpgUnitTests {
         assertEquals(16, mage.getEffectiveStat(StatType.MAG)); // base 10 + max buff 6
     }
 
+    @Test
+    void bossDebuffClearsAllBuffStacks() {
+        Combatant hero = new Combatant("Hero", true, false, 60, 10, 10, 1);
+        Combatant boss = new Combatant("Dragon", false, true, 120, 20, 15, 0);
+        BattleSubject events = new BattleSubject();
+
+        hero.incrementBuffStack(StatType.ATK);
+        hero.incrementBuffStack(StatType.ATK);
+        hero.incrementBuffStack(StatType.MAG);
+        assertEquals(2, hero.getBuffStacks(StatType.ATK));
+        assertEquals(1, hero.getBuffStacks(StatType.MAG));
+
+        BossDebuffCommand debuff = new BossDebuffCommand(boss, hero);
+        debuff.execute(events);
+
+        assertEquals(0, hero.getBuffStacks(StatType.ATK));
+        assertEquals(0, hero.getBuffStacks(StatType.MAG));
+        assertEquals(10, hero.getEffectiveStat(StatType.ATK));
+    }
+
 }
