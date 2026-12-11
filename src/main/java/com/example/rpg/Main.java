@@ -38,7 +38,7 @@ public class Main {
         String normalized = rawChoice == null ? "1" : rawChoice.trim().toUpperCase();
         return switch (normalized) {
             case "2", "MEDIUM", "M" -> new MediumEncounterFactory(loader);
-            case "3,", "HARD", "H" -> new HardEncounterFactory(loader);
+            case "3", "HARD", "H" -> new HardEncounterFactory(loader);
             default -> new EasyEncounterFactory(loader);
         };
     }
