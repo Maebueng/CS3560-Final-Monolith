@@ -6,6 +6,8 @@ import com.example.rpg.factory.EasyEncounterFactory;
 import com.example.rpg.factory.EncounterFactory;
 import com.example.rpg.factory.HardEncounterFactory;
 import com.example.rpg.factory.MediumEncounterFactory;
+import com.example.rpg.observer.ConsoleBattleLogger;
+import com.example.rpg.template.BattleConsoleRenderer;
 import com.example.rpg.template.StandardRoundRunner;
 import com.example.rpg.template.TerminalActionInput;
 
@@ -29,8 +31,10 @@ public class Main {
                 factory.createEnemies(),
                 new RandomDiceRoller(),
                 new TerminalActionInput(reader),
+                new BattleConsoleRenderer(out),
                 out
         );
+        runner.events().addObserver(new ConsoleBattleLogger(out));
         return runner.runBattle();
     }
 
@@ -39,7 +43,7 @@ public class Main {
         String normalized = rawChoice == null ? "1" : rawChoice.trim().toUpperCase();
         return switch (normalized) {
             case "2", "MEDIUM", "M" -> new MediumEncounterFactory(loader);
-            case "3,", "HARD", "H" -> new HardEncounterFactory(loader);
+            case "3", "HARD", "H" -> new HardEncounterFactory(loader);
             default -> new EasyEncounterFactory(loader);
         };
     }

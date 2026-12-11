@@ -1,0 +1,136 @@
+@StarUML
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "config & factory" {
+  class GameConfigLoader {
+    +loadConfig(path: String): GameConfig
+  }
+
+  interface EncounterFactory {
+    +createParty(): List<Combatant>
+    +createEnemies(): List<Combatant>
+  }
+
+  class EasyEncounterFactory implements EncounterFactory
+  class MediumEncounterFactory implements EncounterFactory
+  class HardEncounterFactory implements EncounterFactory
+}
+
+package "domain & state" {
+  abstract class Combatant {
+    -id: String
+    -name: String
+    -hp: int
+    -maxHp: int
+    -baseAtk: int
+    -baseMag: int
+    -buffStacks: int
+    -state: CombatantState
+    +getEffectiveAtk(): int
+    +getEffectiveMag(): int
+    +receiveDamage(rawAmount: int, isMagical: boolean): int
+    +heal(amount: int): int
+    +applyBuffStack(): void
+    +clearBuffs(): void
+    +isAlive(): boolean
+  }
+
+  interface CombatantState {
+    +onTurnStart(c: Combatant): void
+    +modifyIncomingDamage(c: Combatant, incoming: int): int
+  }
+
+  class NormalState implements CombatantState
+  class DefendingState implements CombatantState
+  class DefeatedState implements CombatantState
+
+  class Item {
+    -name: String
+    -healAmount: int
+  }
+}
+
+package "patterns: command, strategy, decorator, observer" {
+  interface BattleAction {
+    +execute(ctx: BattleContext): void
+  }
+
+  class AttackCommand implements BattleAction
+  class CastBuffCommand implements BattleAction
+  class CastHealCommand implements BattleAction
+  class UseItemCommand implements BattleAction
+  class DefendCommand implements BattleAction
+
+  interface DamageStrategy {
+    +calculate(actor: Combatant, target: Combatant, basePower: int): int
+  }
+
+  class PhysicalDamageStrategy implements DamageStrategy
+  class MagicalDamageStrategy implements DamageStrategy
+
+  interface EnemyAIStrategy {
+    +chooseAction(self: Combatant, allies: List<Combatant>, enemies: List<Combatant>): BattleAction
+  }
+
+  interface StatProvider {
+    +getAtk(): int
+    +getMag(): int
+  }
+
+  class BaseStatProvider implements StatProvider
+  abstract class StatDecorator implements StatProvider {
+    #wrapped: StatProvider
+  }
+  class BuffStatDecorator extends StatDecorator
+
+  interface BattleObserver {
+    +onEvent(event: String): void
+  }
+
+  class ConsoleBattleLogger implements BattleObserver
+}
+
+package "engine & io" {
+  interface DiceRoller {
+    +rollD20(): int
+    +pickTieBreaker(bound: int): int
+  }
+
+  abstract class TurnRoundTemplate {
+    +runRound(ctx: BattleContext): void
+    #rollInitiative(ctx: BattleContext): void
+    #displayTurnOrder(ctx: BattleContext): void
+    #collectActions(ctx: BattleContext): void
+    #executeTurnOrder(ctx: BattleContext): void
+    #endRound(ctx: BattleContext): void
+  }
+
+  class StandardRoundRunner extends TurnRoundTemplate {
+    -diceRoller: DiceRoller
+  }
+
+  class BattleEngine {
+    -roundRunner: TurnRoundTemplate
+    +startBattle(difficulty: String): void
+  }
+
+  class TerminalCli {
+    +promptDifficulty(): String
+    +promptPlayerAction(actor: Combatant, targets: List<Combatant>): BattleAction
+  }
+}
+
+GameConfigLoader --> EncounterFactory : configures
+EncounterFactory ..> Combatant : creates
+Combatant --> CombatantState : current state
+Combatant --> StatProvider : stats
+StatDecorator --> StatProvider : wraps
+BattleAction --> DamageStrategy : uses
+BattleAction --> Combatant : targets
+BattleObserver <|.. ConsoleBattleLogger
+TurnRoundTemplate --> BattleAction : queues & runs
+TurnRoundTemplate --> BattleObserver : notifies
+BattleEngine --> TurnRoundTemplate : runs rounds
+BattleEngine --> TerminalCli : reads input
+@enduml

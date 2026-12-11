@@ -20,6 +20,7 @@ import java.util.Map;
 public class StandardRoundRunner extends BattleEngine {
     private final PrintStream output;
     private final TerminalActionInput actionInput;
+    private final BattleConsoleRenderer renderer;
     private final InitiativeSorter initiativeSorter = new InitiativeSorter();
 
     public StandardRoundRunner(
@@ -27,22 +28,19 @@ public class StandardRoundRunner extends BattleEngine {
             List<Combatant> enemies,
             DiceRoller diceRoller,
             TerminalActionInput actionInput,
+            BattleConsoleRenderer renderer,
             PrintStream output
     ) {
         super(party, enemies, diceRoller);
         this.actionInput = actionInput;
+        this.renderer = renderer;
         this.output = output;
-        this.events.addObserver(this::logEventToTerminal);
-    }
-
-    private void logEventToTerminal(BattleEvent event) {
-        output.println("[R" + event.round() + "][" + event.type() + "] " + event.message());
     }
 
     @Override
     protected void onBattleStart() {
         output.println("=== BATTLE START ===");
-        printStatus();
+        renderer.printStatus(party, enemies);
     }
 
     @Override
@@ -87,33 +85,12 @@ public class StandardRoundRunner extends BattleEngine {
             }
         }
 
-        printStatus();
+        renderer.printStatus(party, enemies);
     }
 
     @Override
     protected void onBattleEnd(String outcome) {
         output.println("=== BATTLE END: " + outcome + " ===");
-    }
-
-    private void printStatus() {
-        output.println("Party:");
-        for (Combatant p : party) {
-            output.println("  - " + p.getName() + ": HP " + p.getHp() + "/" + p.getMaxHp()
-                    + ", MP " + p.getMp() + "/" + p.getMaxMp()
-                    + ", ATK=" + p.getEffectiveStat(StatType.ATK) + " (+" + p.getBuffStacks(StatType.ATK) + ")"
-                    + ", MAG=" + p.getEffectiveStat(StatType.MAG) + " (+" + p.getBuffStacks(StatType.MAG) + ")"
-                    + ", Potions=" + p.getPotions()
-                    + (p.isDefending() ? " [DEFENDING]" : "")
-                    + (!p.isAlive() ? " [DOWN]" : ""));
-        }
-        output.println("Enemies:");
-        for (Combatant e : enemies) {
-            output.println("  - " + e.getName() + ": HP " + e.getHp() + "/" + e.getMaxHp()
-                    + ", MP " + e.getMp() + "/" + e.getMaxMp()
-                    + ", ATK=" + e.getEffectiveStat(StatType.ATK)
-                    + ", MAG=" + e.getEffectiveStat(StatType.MAG)
-                    + (!e.isAlive() ? " [DOWN]" : ""));
-        }
     }
 
     // Inline input parsing kept in v1 for later extraction
@@ -137,11 +114,7 @@ public class StandardRoundRunner extends BattleEngine {
         return new AttackOrSpellCommand(enemy, target, 20, new PhysicalAttackStrategy());
     }
 
-
-
     private Combatant firstLivingPartyMember() {
         return party.stream().filter(Combatant::isAlive).findFirst().orElse(null);
     }
-
-
 }

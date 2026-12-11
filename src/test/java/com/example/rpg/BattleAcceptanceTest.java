@@ -4,6 +4,8 @@ import com.example.rpg.config.EncounterLoader;
 import com.example.rpg.dice.FixedDiceRoller;
 import com.example.rpg.factory.EasyEncounterFactory;
 import com.example.rpg.factory.EncounterFactory;
+import com.example.rpg.observer.ConsoleBattleLogger;
+import com.example.rpg.template.BattleConsoleRenderer;
 import com.example.rpg.template.StandardRoundRunner;
 import com.example.rpg.template.TerminalActionInput;
 import org.junit.jupiter.api.Test;
@@ -78,14 +80,16 @@ class BattleAcceptanceTest {
 
         String repeatedAttacks = "1\n".repeat(40);
         TerminalActionInput actionInput = new TerminalActionInput(new BufferedReader(new StringReader(repeatedAttacks)));
+        BattleConsoleRenderer renderer = new BattleConsoleRenderer(teeOut);
         StandardRoundRunner runner = new StandardRoundRunner(
                 factory.createParty(),
                 factory.createEnemies(),
                 roller,
                 actionInput,
+                new BattleConsoleRenderer(teeOut),
                 teeOut
         );
-
+        runner.events().addObserver(new ConsoleBattleLogger(teeOut));
         String outcome = runner.runBattle();
         teeOut.flush();
         String outputText = baos.toString();
