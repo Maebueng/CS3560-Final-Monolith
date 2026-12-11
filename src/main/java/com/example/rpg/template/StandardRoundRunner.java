@@ -4,38 +4,33 @@ import com.example.rpg.command.ActionCommand;
 import com.example.rpg.command.AttackOrSpellCommand;
 import com.example.rpg.command.BossDebuffCommand;
 import com.example.rpg.command.DefendCommand;
-import com.example.rpg.command.UseItemCommand;
 import com.example.rpg.dice.DiceRoller;
 import com.example.rpg.initiative.InitiativeSorter;
 import com.example.rpg.model.Combatant;
 import com.example.rpg.model.StatType;
 import com.example.rpg.observer.BattleEvent;
-import com.example.rpg.strategy.BuffSpellStrategy;
-import com.example.rpg.strategy.HealSpellStrategy;
 import com.example.rpg.strategy.MagicalAttackStrategy;
 import com.example.rpg.strategy.PhysicalAttackStrategy;
 
-import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.PrintStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class StandardRoundRunner extends BattleEngine {
-    private final BufferedReader input;
     private final PrintStream output;
+    private final TerminalActionInput actionInput;
     private final InitiativeSorter initiativeSorter = new InitiativeSorter();
 
     public StandardRoundRunner(
             List<Combatant> party,
             List<Combatant> enemies,
             DiceRoller diceRoller,
-            BufferedReader input,
+            TerminalActionInput actionInput,
             PrintStream output
     ) {
         super(party, enemies, diceRoller);
-        this.input = input;
+        this.actionInput = actionInput;
         this.output = output;
         this.events.addObserver(this::logEventToTerminal);
     }
@@ -124,22 +119,7 @@ public class StandardRoundRunner extends BattleEngine {
     // Inline input parsing kept in v1 for later extraction
     private ActionCommand promptPartyAction(Combatant actor) {
         output.println("Choose action for " + actor.getName() + ": [1] Attack  [2] Magic  [3] Buff ATK  [4] Heal  [5] Item  [6] Defend");
-        String line = readLineSafe();
-        String choice = line == null ? "1" : line.trim();
-
-        return switch (choice) {
-            case "2", "magic" -> new AttackOrSpellCommand(
-                    actor, firstLivingEnemy(), 25, new MagicalAttackStrategy());
-            case "3", "buff" -> new AttackOrSpellCommand(
-                    actor, actor, 0, new BuffSpellStrategy(StatType.ATK));
-            case "4", "heal" -> new AttackOrSpellCommand(
-                    actor, lowestHpPartyMember(), 25, new HealSpellStrategy());
-            case "5", "item" -> new UseItemCommand(
-                    actor, lowestHpPartyMember(), 20);
-            case "6", "defend" -> new DefendCommand(actor);
-            default -> new AttackOrSpellCommand(
-                    actor, firstLivingEnemy(), 25, new PhysicalAttackStrategy());
-        };
+        return actionInput.readAction(actor, party, enemies);
     }
 
     private ActionCommand chooseEnemyAction(Combatant enemy, int round) {
@@ -157,26 +137,11 @@ public class StandardRoundRunner extends BattleEngine {
         return new AttackOrSpellCommand(enemy, target, 20, new PhysicalAttackStrategy());
     }
 
-    private Combatant firstLivingEnemy() {
-        return enemies.stream().filter(Combatant::isAlive).findFirst().orElse(enemies.getFirst());
-    }
+
 
     private Combatant firstLivingPartyMember() {
         return party.stream().filter(Combatant::isAlive).findFirst().orElse(null);
     }
 
-    private Combatant lowestHpPartyMember() {
-        return party.stream()
-                .filter(Combatant::isAlive)
-                .min((a, b) -> Integer.compare(a.getHp(), b.getHp()))
-                .orElse(party.getFirst());
-    }
 
-    private String readLineSafe() {
-        try {
-            return input.readLine();
-        } catch (IOException e) {
-            throw new IllegalStateException("Error reading terminal input", e);
-        }
-    }
 }

@@ -5,6 +5,7 @@ import com.example.rpg.dice.FixedDiceRoller;
 import com.example.rpg.factory.EasyEncounterFactory;
 import com.example.rpg.factory.EncounterFactory;
 import com.example.rpg.template.StandardRoundRunner;
+import com.example.rpg.template.TerminalActionInput;
 import org.junit.jupiter.api.Test;
 
 import java.io.*;
@@ -76,11 +77,12 @@ class BattleAcceptanceTest {
         }, true);
 
         String repeatedAttacks = "1\n".repeat(40);
+        TerminalActionInput actionInput = new TerminalActionInput(new BufferedReader(new StringReader(repeatedAttacks)));
         StandardRoundRunner runner = new StandardRoundRunner(
                 factory.createParty(),
                 factory.createEnemies(),
                 roller,
-                new BufferedReader(new StringReader(repeatedAttacks)),
+                actionInput,
                 teeOut
         );
 

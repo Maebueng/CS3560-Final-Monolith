@@ -7,6 +7,7 @@ import com.example.rpg.factory.EncounterFactory;
 import com.example.rpg.factory.HardEncounterFactory;
 import com.example.rpg.factory.MediumEncounterFactory;
 import com.example.rpg.template.StandardRoundRunner;
+import com.example.rpg.template.TerminalActionInput;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -27,7 +28,7 @@ public class Main {
                 factory.createParty(),
                 factory.createEnemies(),
                 new RandomDiceRoller(),
-                reader,
+                new TerminalActionInput(reader),
                 out
         );
         return runner.runBattle();
