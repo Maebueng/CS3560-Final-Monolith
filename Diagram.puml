@@ -1,0 +1,180 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "config & factory" {
+  class EncounterLoader {
+    - resourcePath: String
+    + loadAll(): Map<String, EncounterPreset>
+    + loadDifficulty(difficulty: String): EncounterPreset
+  }
+
+  abstract class EncounterFactory {
+    + createCombatant(spec: CombatantSpec): Combatant
+    + {abstract} preset(): EncounterPreset
+    + createParty(): List<Combatant>
+    + createEnemies(): List<Combatant>
+  }
+
+  class EasyEncounterFactory extends EncounterFactory
+  class MediumEncounterFactory extends EncounterFactory
+  class HardEncounterFactory extends EncounterFactory
+  class CombatantFactory
+}
+
+package "domain & state" {
+  enum StatType {
+    ATK
+    MAG
+  }
+
+  class CombatantSpec <<record>>
+  class EncounterPreset <<record>>
+
+  class Combatant {
+    + {static} MAX_BUFF_STACKS: int
+    - name: String
+    - hp: int
+    - maxHp: int
+    - mp: int
+    - maxMp: int
+    - potions: int
+    - combatState: CombatState
+    + getEffectiveStat(stat: StatType): int
+    + incrementBuffStack(stat: StatType): int
+    + clearBuffs(): void
+    + receiveDamage(rawIncomingDamage: int): int
+    + heal(hpAmount: int): void
+    + startDefending(): void
+    + resetRoundState(): void
+    + isAlive(): boolean
+    + hasMp(cost: int): boolean
+    + spendMp(cost: int) boolean
+  }
+
+  interface CombatState {
+    + onIncomingDamage(incomingDamage: int): int
+    + isDefending(): boolean
+  }
+
+  class NormalState implements CombatState
+  class DefendingState implements CombatState
+}
+
+package "patterns: command, strategy, decorator, observer" {
+  interface ActionCommand {
+    + execute(events: BattleSubject): String
+  }
+
+  class AttackOrSpellCommand implements ActionCommand
+  class BossDebuffCommand implements ActionCommand
+  class DefendCommand implements ActionCommand
+  class UseItemCommand implements ActionCommand
+
+  interface CombatActionStrategy {
+    + execute(actor: Combatant, target: Combatant, power: int, events: BattleSubject): String
+  }
+
+  class PhysicalAttackStrategy implements CombatActionStrategy
+  class MagicalAttackStrategy implements CombatActionStrategy
+  class HealSpellStrategy implements CombatActionStrategy
+  class BuffSpellStrategy implements CombatActionStrategy
+
+  interface StatProvider {
+    + getValue(): int
+  }
+
+  class BaseStatProvider implements StatProvider
+  class BuffStackDecorator implements StatProvider
+
+  class BattleEvent <<record>>
+  interface BattleObserver {
+    + onEvent(event: BattleEvent): void
+  }
+  class BattleSubject {
+    + addObserver(observer: BattleObserver): void
+    + publish(event: BattleEvent): void
+  }
+}
+
+package "engine, initiative & entry" {
+  interface DiceRoller {
+    + rollInitiative(combatantName: String): int
+    + pickTieBreaker(combatantName: String): int
+  }
+
+  class FixedDiceRoller implements DiceRoller
+  class RandomDiceRoller implements DiceRoller
+
+  class InitiativeSorter {
+    + rollAndSort(combatants: List<Combatant>, roller: DiceRoller): List<InitiativeEntry>
+  }
+  class InitiativeEntry <<record>>
+
+  abstract class BattleEngine {
+    # party: List<Combatant>
+    # enemies: List<Combatant>
+    # diceRoller: DiceRoller
+    # events: BattleSubject
+    # roundNumber: int
+    + runBattle(): String
+    # {abstract} onBattleStart(): void
+    # {abstract} executeRound(round: int): void
+    # {abstract} onBattleEnd(outcome: String): void
+    # endOfRoundCleanup(round: int): void
+  }
+
+  class StandardRoundRunner extends BattleEngine {
+    + StandardRoundRunner(party: List<Combatant>, enemies: List<Combatant>, diceRoller: DiceRoller, input: BufferedReader, output: PrintStream)
+    - input: BufferedReader
+    - output: PrintStream
+    - printStatus(): void
+    - promptPartyAction(actor: Combatant): ActionCommand
+    - logEventToTerminal(event: BattleEvent): void
+  }
+
+  class Main {
+    + {static} main(args: String[]): void
+    + {static} runWithIo(reader: BufferedReader, out: PrintStream): String
+    ~ {static} selectFactory(rawChoice: String): EncounterFactory
+  }
+}
+
+EncounterLoader ..> EncounterPreset : creates
+EncounterPreset *-- CombatantSpec : party, enemies
+EncounterFactory ..> EncounterLoader : uses
+EncounterFactory ..> EncounterPreset : uses
+EncounterFactory ..> Combatant : creates
+
+Combatant --> CombatState : combatState
+Combatant --> StatType : baseStats, buffStacks
+Combatant ..> StatProvider : evaluates stats
+
+BuffStackDecorator --> StatProvider : wrapped
+ActionCommand <|.. AttackOrSpellCommand
+ActionCommand <|.. BossDebuffCommand
+ActionCommand <|.. DefendCommand
+ActionCommand <|.. UseItemCommand
+AttackOrSpellCommand --> CombatActionStrategy : strategy
+ActionCommand ..> Combatant : acts on
+ActionCommand ..> BattleSubject : publishes events
+
+BattleSubject o-- BattleObserver : notifies
+BattleObserver ..> BattleEvent : receives
+
+InitiativeSorter ..> DiceRoller : rolls
+InitiativeSorter ..> InitiativeEntry : sorts
+InitiativeEntry --> Combatant : combatant
+
+BattleEngine --> Combatant : party, enemies
+BattleEngine --> DiceRoller : diceRoller
+BattleEngine *-- BattleSubject : events
+StandardRoundRunner --> InitiativeSorter : orders turns
+StandardRoundRunner ..> ActionCommand : creates & runs
+StandardRoundRunner ..> CombatActionStrategy : instantiates
+
+Main ..> EncounterLoader : loads
+Main ..> EncounterFactory : selects
+Main ..> RandomDiceRoller : creates
+Main ..> StandardRoundRunner : runs
+@enduml
